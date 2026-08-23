@@ -1,0 +1,133 @@
+PE-OopsSec
+==========
+File: examples/sample.exe
+Architecture: x64
+Size: 1.50 KB
+Compiled: 2020-07-04 04:05:20 UTC
+SHA256: 4691fc30876acf447d3eabc5e83d1932bea5c18184941831241fb990af1ac7c0
+OPSEC Risk: CRITICAL (score 100/100)
+Critical : 1
+High     : 7
+Medium   : 6
+Low      : 5
+Info     : 1
+
+[CRITICAL] developer_project_path
+Value: C:\Users\jdoe\Projects\secret-tool\build\tool.pdb
+Location: String (ascii) / section .rdata / offset 0x400 / rva 0x1000
+Reason: Absolute Windows path revealing username 'jdoe' and project/build directory structure. An attacker can profile the developer and target them socially or via infrastructure.
+Fix: Build with release paths (e.g. D:\a\ CI paths), use PDB source stripping (/PDBALTPATH), and avoid embedding absolute paths in __FILE__-style macros.
+
+[HIGH] windows_user_path
+Value: C:\Users\jdoe\AppData\Local\Temp\build123
+Location: String (ascii) / section .rdata / offset 0x551 / rva 0x1151
+Reason: Absolute Windows path revealing username 'jdoe'. An attacker can profile the developer and target them socially or via infrastructure.
+Fix: Build with release paths (e.g. D:\a\ CI paths), use PDB source stripping (/PDBALTPATH), and avoid embedding absolute paths in __FILE__-style macros.
+
+[HIGH] unix_home_path
+Value: /home/jdoe/dev/secret-tool/src/main.go
+Location: String (ascii) / section .rdata / offset 0x432 / rva 0x1032
+Reason: Unix home path suggests cross-platform development and reveals the developer's local username and project layout.
+Fix: Avoid baking POSIX build paths into Windows artifacts; strip assert/panic paths from release builds.
+
+[HIGH] pdb_path_string (heuristic)
+Value: C:\Users\jdoe\Projects\secret-tool\build\tool.pdb
+Location: String (ascii) / section .rdata / offset 0x400 / rva 0x1000
+Reason: PDB reference outside the debug directory reveals build paths.
+Fix: Strip debug paths from release binaries.
+
+[HIGH] machine_name_unc
+Value: \\DESKTOP-AB12CD4\
+Location: String (ascii) / section .rdata / offset 0x4ce / rva 0x10ce
+Reason: UNC path reveals build/storage machine name 'DESKTOP-AB12CD4'.
+Fix: Remove UNC paths from build scripts and embedded configuration.
+
+[HIGH] domain (heuristic)
+Value: internal.corp.example.com
+Location: String (ascii) / section .rdata / offset 0x459 / rva 0x1059
+Reason: Internal/corporate domain exposes the organization's network naming.
+Fix: Avoid embedding internal domains; keep external references minimal.
+
+[HIGH] email_address (heuristic)
+Value: jdoe@example.com
+Location: String (ascii) / section .rdata / offset 0x47f / rva 0x107f
+Reason: Email address likely identifies a developer or organization.
+Fix: Remove authorship emails from manifests and version resources.
+
+[HIGH] potential_secret (heuristic)
+Value: secret
+Location: String (ascii) / section .rdata / offset 0x400 / rva 0x1000
+Reason: Credential-like keyword; if an actual key/token value follows, this is direct secret disclosure.
+Fix: Never embed credentials; rotate any key that may have shipped.
+
+[MEDIUM] machine_name_pattern (heuristic)
+Value: \\DESKTOP-AB12CD4\share\build
+Location: String (ascii) / section .rdata / offset 0x4ce / rva 0x10ce
+Reason: Windows default machine-name pattern (DESKTOP-XXXXXXX) present.
+Fix: Avoid logging or embedding environment variables in release builds.
+
+[MEDIUM] source_file_reference (heuristic)
+Value: main.go
+Location: String (ascii) / section .rdata / offset 0x432 / rva 0x1032
+Reason: Reference to a source-code file reveals project filenames and, combined with surrounding paths, directory structure.
+Fix: Strip assertions/panic messages, or use release builds that remove file/line macros.
+
+[MEDIUM] source_file_reference (heuristic)
+Value: parser.c
+Location: String (ascii) / section .rdata / offset 0x49d / rva 0x109d
+Reason: Reference to a source-code file reveals project filenames and, combined with surrounding paths, directory structure.
+Fix: Strip assertions/panic messages, or use release builds that remove file/line macros.
+
+[MEDIUM] url (heuristic)
+Value: https://internal.corp.example.com/api
+Location: String (ascii) / section .rdata / offset 0x459 / rva 0x1059
+Reason: Embedded URL may expose infrastructure (C2-like or internal endpoints) and is used for IOC fingerprinting.
+Fix: Remove hardcoded URLs; load endpoints from configuration.
+
+[MEDIUM] ip_address (heuristic)
+Value: 192.168.1.50
+Location: String (ascii) / section .rdata / offset 0x490 / rva 0x1090
+Reason: Hardcoded IP address may expose internal or attacker-attributable infrastructure.
+Fix: Remove hardcoded IPs from release binaries.
+
+[MEDIUM] toolchain_path (heuristic)
+Value: Program Files (x86)\Microsoft
+Location: String (ascii) / section .rdata / offset 0x4ec / rva 0x10ec
+Reason: Toolchain/SDK path reveals the compiler environment (e.g. Visual Studio edition, Windows SDK version, or Linux cross-toolchain).
+Fix: Use deterministic build containers and strip default-lib paths from link commands.
+
+[LOW] domain (heuristic)
+Value: example.com
+Location: String (ascii) / section .rdata / offset 0x47f / rva 0x107f
+Reason: Public domain reference useful for fingerprinting.
+Fix: Avoid embedding internal domains; keep external references minimal.
+
+[LOW] temp_directory (heuristic)
+Value: \Users\jdoe\AppData\Local\Temp
+Location: String (ascii) / section .rdata / offset 0x551 / rva 0x1151
+Reason: Temporary/build directory reference may reveal the build workflow and local username (AppData\...\Temp).
+Fix: Build in neutral directories; clean intermediate paths from artifacts.
+
+[LOW] compile_timestamp
+Value: 2020-07-04 04:05:20 UTC
+Location: COFF Header (TimeDateStamp)
+Reason: Build timestamp can correlate the binary to a specific build event; a bogus/zero value indicates reproducible builds (good OPSEC).
+Fix: Use /Brepro or SOURCE_DATE_EPOCH for deterministic timestamps.
+
+[LOW] overlay_data (heuristic)
+Value: 85 bytes
+Location: Overlay / offset 0x5ab
+Reason: Data appended after the last section is invisible to normal PE tooling; it may hide payloads, installers or extra files.
+Fix: Inspect the overlay manually; strip it if unintended.
+
+[LOW] diagnostic_string (heuristic)
+Value: assertion failed: src/parser.c
+Location: String (ascii) / section .rdata / offset 0x49d / rva 0x109d
+Reason: Assert/panic/traceback text indicates debug diagnostics compiled into the binary and often carries source paths.
+Fix: Compile release with NDEBUG / panic=abort and strip assertions.
+
+[INFO] section_info (heuristic)
+Value: .rdata: vaddr=0x1000 vsize=0x1ab raw=0x1ab entropy=5.17
+Location: Section Table / section .rdata
+Reason: PE section layout (informational).
+Fix: None.

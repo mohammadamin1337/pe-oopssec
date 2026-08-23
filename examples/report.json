@@ -1,0 +1,393 @@
+{
+  "tool": "pe-oopssec",
+  "version": "1.0.0",
+  "results": [
+    {
+      "file": "examples/sample.exe",
+      "file_name": "sample.exe",
+      "size": 1536,
+      "hashes": {
+        "md5": "8edfe58ba866438eb41bd9bf11c102cb",
+        "sha1": "f02f20e38d1839427b2402170c358ff854fb363a",
+        "sha256": "4691fc30876acf447d3eabc5e83d1932bea5c18184941831241fb990af1ac7c0",
+        "imphash": ""
+      },
+      "architecture": "x64",
+      "subsystem": "WINDOWS_CUI",
+      "compile_timestamp": "2020-07-04 04:05:20 UTC",
+      "is_dll": false,
+      "is_dotnet": false,
+      "signed": false,
+      "sections": [
+        ".rdata"
+      ],
+      "risk_score": 100,
+      "risk_level": "CRITICAL",
+      "counts": {
+        "critical": 1,
+        "high": 7,
+        "medium": 6,
+        "low": 5,
+        "info": 1
+      },
+      "findings": [
+        {
+          "type": "developer_project_path",
+          "severity": "critical",
+          "value": "C:\\Users\\jdoe\\Projects\\secret-tool\\build\\tool.pdb",
+          "reason": "Absolute Windows path revealing username 'jdoe' and project/build directory structure. An attacker can profile the developer and target them socially or via infrastructure.",
+          "remediation": "Build with release paths (e.g. D:\\a\\ CI paths), use PDB source stripping (/PDBALTPATH), and avoid embedding absolute paths in __FILE__-style macros.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1024,
+          "rva": 4096,
+          "confidence": "medium",
+          "source": "confirmed",
+          "tags": [
+            "path",
+            "username",
+            "project"
+          ],
+          "details": {}
+        },
+        {
+          "type": "windows_user_path",
+          "severity": "high",
+          "value": "C:\\Users\\jdoe\\AppData\\Local\\Temp\\build123",
+          "reason": "Absolute Windows path revealing username 'jdoe'. An attacker can profile the developer and target them socially or via infrastructure.",
+          "remediation": "Build with release paths (e.g. D:\\a\\ CI paths), use PDB source stripping (/PDBALTPATH), and avoid embedding absolute paths in __FILE__-style macros.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1361,
+          "rva": 4433,
+          "confidence": "medium",
+          "source": "confirmed",
+          "tags": [
+            "path",
+            "username"
+          ],
+          "details": {}
+        },
+        {
+          "type": "unix_home_path",
+          "severity": "high",
+          "value": "/home/jdoe/dev/secret-tool/src/main.go",
+          "reason": "Unix home path suggests cross-platform development and reveals the developer's local username and project layout.",
+          "remediation": "Avoid baking POSIX build paths into Windows artifacts; strip assert/panic paths from release builds.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1074,
+          "rva": 4146,
+          "confidence": "medium",
+          "source": "confirmed",
+          "tags": [
+            "path",
+            "username",
+            "cross-platform"
+          ],
+          "details": {}
+        },
+        {
+          "type": "pdb_path_string",
+          "severity": "high",
+          "value": "C:\\Users\\jdoe\\Projects\\secret-tool\\build\\tool.pdb",
+          "reason": "PDB reference outside the debug directory reveals build paths.",
+          "remediation": "Strip debug paths from release binaries.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1024,
+          "rva": 4096,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "pdb"
+          ],
+          "details": {}
+        },
+        {
+          "type": "machine_name_unc",
+          "severity": "high",
+          "value": "\\\\DESKTOP-AB12CD4\\",
+          "reason": "UNC path reveals build/storage machine name 'DESKTOP-AB12CD4'.",
+          "remediation": "Remove UNC paths from build scripts and embedded configuration.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1230,
+          "rva": 4302,
+          "confidence": "medium",
+          "source": "confirmed",
+          "tags": [
+            "hostname"
+          ],
+          "details": {}
+        },
+        {
+          "type": "domain",
+          "severity": "high",
+          "value": "internal.corp.example.com",
+          "reason": "Internal/corporate domain exposes the organization's network naming.",
+          "remediation": "Avoid embedding internal domains; keep external references minimal.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1113,
+          "rva": 4185,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "domain",
+            "ioc"
+          ],
+          "details": {}
+        },
+        {
+          "type": "email_address",
+          "severity": "high",
+          "value": "jdoe@example.com",
+          "reason": "Email address likely identifies a developer or organization.",
+          "remediation": "Remove authorship emails from manifests and version resources.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1151,
+          "rva": 4223,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "email",
+            "identity"
+          ],
+          "details": {}
+        },
+        {
+          "type": "potential_secret",
+          "severity": "high",
+          "value": "secret",
+          "reason": "Credential-like keyword; if an actual key/token value follows, this is direct secret disclosure.",
+          "remediation": "Never embed credentials; rotate any key that may have shipped.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1024,
+          "rva": 4096,
+          "confidence": "low",
+          "source": "heuristic",
+          "tags": [
+            "secret",
+            "credential"
+          ],
+          "details": {}
+        },
+        {
+          "type": "machine_name_pattern",
+          "severity": "medium",
+          "value": "\\\\DESKTOP-AB12CD4\\share\\build",
+          "reason": "Windows default machine-name pattern (DESKTOP-XXXXXXX) present.",
+          "remediation": "Avoid logging or embedding environment variables in release builds.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1230,
+          "rva": 4302,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "hostname"
+          ],
+          "details": {}
+        },
+        {
+          "type": "source_file_reference",
+          "severity": "medium",
+          "value": "main.go",
+          "reason": "Reference to a source-code file reveals project filenames and, combined with surrounding paths, directory structure.",
+          "remediation": "Strip assertions/panic messages, or use release builds that remove file/line macros.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1074,
+          "rva": 4146,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "source",
+            "project"
+          ],
+          "details": {}
+        },
+        {
+          "type": "source_file_reference",
+          "severity": "medium",
+          "value": "parser.c",
+          "reason": "Reference to a source-code file reveals project filenames and, combined with surrounding paths, directory structure.",
+          "remediation": "Strip assertions/panic messages, or use release builds that remove file/line macros.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1181,
+          "rva": 4253,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "source",
+            "project"
+          ],
+          "details": {}
+        },
+        {
+          "type": "url",
+          "severity": "medium",
+          "value": "https://internal.corp.example.com/api",
+          "reason": "Embedded URL may expose infrastructure (C2-like or internal endpoints) and is used for IOC fingerprinting.",
+          "remediation": "Remove hardcoded URLs; load endpoints from configuration.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1113,
+          "rva": 4185,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "url",
+            "ioc"
+          ],
+          "details": {}
+        },
+        {
+          "type": "ip_address",
+          "severity": "medium",
+          "value": "192.168.1.50",
+          "reason": "Hardcoded IP address may expose internal or attacker-attributable infrastructure.",
+          "remediation": "Remove hardcoded IPs from release binaries.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1168,
+          "rva": 4240,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "network",
+            "ioc"
+          ],
+          "details": {}
+        },
+        {
+          "type": "toolchain_path",
+          "severity": "medium",
+          "value": "Program Files (x86)\\Microsoft",
+          "reason": "Toolchain/SDK path reveals the compiler environment (e.g. Visual Studio edition, Windows SDK version, or Linux cross-toolchain).",
+          "remediation": "Use deterministic build containers and strip default-lib paths from link commands.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1260,
+          "rva": 4332,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "compiler",
+            "sdk"
+          ],
+          "details": {}
+        },
+        {
+          "type": "domain",
+          "severity": "low",
+          "value": "example.com",
+          "reason": "Public domain reference useful for fingerprinting.",
+          "remediation": "Avoid embedding internal domains; keep external references minimal.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1151,
+          "rva": 4223,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "domain",
+            "ioc"
+          ],
+          "details": {}
+        },
+        {
+          "type": "temp_directory",
+          "severity": "low",
+          "value": "\\Users\\jdoe\\AppData\\Local\\Temp",
+          "reason": "Temporary/build directory reference may reveal the build workflow and local username (AppData\\...\\Temp).",
+          "remediation": "Build in neutral directories; clean intermediate paths from artifacts.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1361,
+          "rva": 4433,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "build"
+          ],
+          "details": {}
+        },
+        {
+          "type": "compile_timestamp",
+          "severity": "low",
+          "value": "2020-07-04 04:05:20 UTC",
+          "reason": "Build timestamp can correlate the binary to a specific build event; a bogus/zero value indicates reproducible builds (good OPSEC).",
+          "remediation": "Use /Brepro or SOURCE_DATE_EPOCH for deterministic timestamps.",
+          "location": "COFF Header (TimeDateStamp)",
+          "section": null,
+          "offset": null,
+          "rva": null,
+          "confidence": "medium",
+          "source": "confirmed",
+          "tags": [
+            "timestamp"
+          ],
+          "details": {}
+        },
+        {
+          "type": "overlay_data",
+          "severity": "low",
+          "value": "85 bytes",
+          "reason": "Data appended after the last section is invisible to normal PE tooling; it may hide payloads, installers or extra files.",
+          "remediation": "Inspect the overlay manually; strip it if unintended.",
+          "location": "Overlay",
+          "section": null,
+          "offset": 1451,
+          "rva": null,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "overlay"
+          ],
+          "details": {}
+        },
+        {
+          "type": "diagnostic_string",
+          "severity": "low",
+          "value": "assertion failed: src/parser.c",
+          "reason": "Assert/panic/traceback text indicates debug diagnostics compiled into the binary and often carries source paths.",
+          "remediation": "Compile release with NDEBUG / panic=abort and strip assertions.",
+          "location": "String (ascii)",
+          "section": ".rdata",
+          "offset": 1181,
+          "rva": 4253,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "debug",
+            "diagnostics"
+          ],
+          "details": {}
+        },
+        {
+          "type": "section_info",
+          "severity": "info",
+          "value": ".rdata: vaddr=0x1000 vsize=0x1ab raw=0x1ab entropy=5.17",
+          "reason": "PE section layout (informational).",
+          "remediation": "None.",
+          "location": "Section Table",
+          "section": ".rdata",
+          "offset": null,
+          "rva": null,
+          "confidence": "medium",
+          "source": "heuristic",
+          "tags": [
+            "sections"
+          ],
+          "details": {}
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

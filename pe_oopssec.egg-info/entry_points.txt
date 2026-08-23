@@ -1,0 +1,2 @@
+[console_scripts]
+pe-oopssec = pe_oopssec.cli:main

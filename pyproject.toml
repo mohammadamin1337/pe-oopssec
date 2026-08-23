@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pe-oopssec"
+version = "1.0.0"
+description = "Static PE OPSEC analyzer: find information disclosure and development artifacts in Windows PE binaries."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "PE-OopsSec Contributors" }]
+keywords = ["pe", "opsec", "security", "static-analysis", "reverse-engineering"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+dependencies = ["pefile>=2023.2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+pe-oopssec = "pe_oopssec.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pe_oopssec*"]

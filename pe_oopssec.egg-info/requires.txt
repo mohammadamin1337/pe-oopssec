@@ -1,0 +1,4 @@
+pefile>=2023.2.7
+
+[dev]
+pytest>=7.0
